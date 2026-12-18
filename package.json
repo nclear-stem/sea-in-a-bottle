@@ -1,0 +1,24 @@
+{
+  "name": "sea-in-a-bottle",
+  "version": "1.0.0",
+  "description": "瓶中沧海 · Sea in a Bottle — voxel diorama inside a glass bottle (single-file Three.js, 60 FPS)",
+  "main": "index.js",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --dev",
+    "shot": "node scripts/shot.mjs",
+    "video": "node scripts/render-video.mjs",
+    "video:draft": "node scripts/render-video.mjs --draft --exact",
+    "audio": "node scripts/audio-gen.mjs",
+    "verify": "node scripts/verify-containment.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "esbuild": "^0.24.0",
+    "playwright-core": "^1.66.0",
+    "three": "^0.170.0"
+  }
+}

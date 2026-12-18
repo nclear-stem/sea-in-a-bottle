@@ -1,0 +1,15 @@
+{
+  "key": "{\"v\":7,\"duration\":45,\"targetLufs\":-16,\"truePeak\":-1.2,\"thunder\":[{\"t\":27.13,\"strength\":0.85},{\"t\":29.27,\"strength\":0.7},{\"t\":31.07,\"strength\":1},{\"t\":32.77,\"strength\":0.62}],\"seed\":20261218}",
+  "out": "/Users/snow/github_sync/dsh-workspace/sea-in-a-bottle/video/sea-in-a-bottle.wav",
+  "duration": 45,
+  "sampleRate": 48000,
+  "channels": 2,
+  "bits": 16,
+  "lufs": -16,
+  "lra": 5.8,
+  "truePeakDb": -2.1,
+  "gainDb": -1.14,
+  "rawPeakDb": -0.41,
+  "synthMs": 8170,
+  "totalMs": 9220
+}

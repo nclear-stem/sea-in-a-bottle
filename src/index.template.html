@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>瓶中沧海 · Sea in a Bottle</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b83a2a'/%3E%3Crect x='6' y='6' width='52' height='52' rx='9' fill='none' stroke='%23f9e8cf' stroke-width='2.4'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23f9e8cf' font-family='Songti SC,STSong,serif' font-weight='700'%3E沧%3C/text%3E%3C/svg%3E" />
+<script>if (/[?&]capture\b/.test(location.search)) document.documentElement.classList.add('capture');</script>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="stage" aria-label="瓶中沧海体素微缩场景"></canvas>
+
+  <!-- cinematic colour grade, vignette, lightning tint -->
+  <div class="grade" aria-hidden="true">
+    <div class="grade-grain"></div>
+    <div id="flashTint" class="grade-flash"></div>
+    <div id="stormTint" class="grade-storm"></div>
+  </div>
+
+  <!-- cinematic overlay for offline capture / film mode -->
+  <div id="cine" class="cine" aria-hidden="true">
+    <div class="cine-bar top"></div>
+    <div class="cine-bar bottom"></div>
+    <div id="cineInfo" class="cine-info">
+      <span id="cinePhaseDot" class="cine-dot"></span>
+      <span id="cinePhaseCn" class="cine-phase-cn">黄昏</span>
+      <span id="cinePhaseEn" class="cine-phase-en">DUSK</span>
+      <span id="cineClock" class="cine-clock">17:38</span>
+      <span id="cineSpeed" class="cine-pill cine-speed">×12</span>
+      <span id="cineStorm" class="cine-pill cine-storm"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M13.2 1.5 4.8 13.2h5.5L9.6 22.5l9-12.2h-5.6z" fill="currentColor"/></svg>风暴</span>
+    </div>
+    <div id="cineTitle" class="cine-title">
+      <div class="cine-eyebrow">VOXEL DIORAMA&nbsp;&nbsp;·&nbsp;&nbsp;壹號典藏</div>
+      <div class="cine-cn">瓶中沧海</div>
+      <div class="cine-rule"><i></i><b>◆</b><i></i></div>
+      <div class="cine-en">SEA IN A BOTTLE</div>
+      <div class="cine-tag">黄昏书房里，一片被玻璃封存的海洋</div>
+    </div>
+    <div id="cineCaption" class="cine-caption"><i></i><span id="cineCaptionText"></span><i></i></div>
+  </div>
+
+  <!-- interactive HUD -->
+  <div id="hud" class="hud">
+    <header class="masthead">
+      <div class="seal" aria-hidden="true">沧</div>
+      <div class="mast-text">
+        <div class="eyebrow">体素微缩景&nbsp;&nbsp;·&nbsp;&nbsp;VOXEL DIORAMA</div>
+        <h1>瓶中沧海</h1>
+        <div class="subrow"><span class="sub-en">Sea in a Bottle</span><span class="sub-dot"></span><span class="sub-no">壹號典藏 · No. 01</span></div>
+      </div>
+    </header>
+
+    <aside class="chrono" aria-label="昼夜时刻">
+      <div class="chrono-icon">
+        <svg id="iconSun" class="icon icon-sun" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="7.2" fill="currentColor"/>
+          <g stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+            <line x1="20" y1="3.5" x2="20" y2="8"/><line x1="20" y1="32" x2="20" y2="36.5"/>
+            <line x1="3.5" y1="20" x2="8" y2="20"/><line x1="32" y1="20" x2="36.5" y2="20"/>
+            <line x1="8.3" y1="8.3" x2="11.5" y2="11.5"/><line x1="28.5" y1="28.5" x2="31.7" y2="31.7"/>
+            <line x1="31.7" y1="8.3" x2="28.5" y2="11.5"/><line x1="11.5" y1="28.5" x2="8.3" y2="31.7"/>
+          </g>
+        </svg>
+        <svg id="iconMoon" class="icon icon-moon" viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M25.8 5.2a14.6 14.6 0 1 0 9 22.4A12.2 12.2 0 0 1 25.8 5.2z" fill="currentColor"/>
+          <circle cx="29.4" cy="13.2" r="1.5" fill="currentColor"/><circle cx="33.2" cy="19.4" r="1.0" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="chrono-body">
+        <div class="chrono-row">
+          <span id="phaseCn" class="phase-cn">黄昏</span>
+          <span id="phaseEn" class="phase-en">DUSK</span>
+          <span id="clock" class="clock">17:38</span>
+        </div>
+        <div class="chrono-track">
+          <i class="track-line"></i>
+          <i id="chronoFill" class="track-fill"></i>
+          <b id="chronoDot" class="track-dot"></b>
+        </div>
+        <div class="chrono-legend"><span>子夜</span><span>黎明</span><span>正午</span><span>黄昏</span><span>子夜</span></div>
+      </div>
+    </aside>
+
+    <div id="stormBadge" class="storm-badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M13.2 1.5 4.8 13.2h5.5L9.6 22.5l9-12.2h-5.6z" fill="currentColor"/></svg>
+      <span class="sb-cn">风暴</span><span class="sb-en">STORM</span>
+      <span class="sb-bar"><i id="stormBadgeFill"></i></span>
+    </div>
+
+    <footer class="dockwrap">
+      <div class="dock">
+        <div class="dock-label"><span>延时摄影</span><small>TIME-LAPSE</small></div>
+        <div class="seg" id="speedSeg" role="group" aria-label="延时摄影倍速">
+          <button type="button" data-speed="1" title="真实流速（昼夜 240 秒）">×1</button>
+          <button type="button" data-speed="4" class="active" title="四倍速（昼夜 60 秒）">×4</button>
+          <button type="button" data-speed="12" title="十二倍速（昼夜 20 秒）">×12</button>
+          <button type="button" data-speed="0" class="pause" title="暂停昼夜流转" aria-label="暂停昼夜流转">
+            <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="2.6" y="2" width="3.8" height="12" rx="1" fill="currentColor"/><rect x="9.6" y="2" width="3.8" height="12" rx="1" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <div class="dock-div"></div>
+        <button type="button" id="stormBtn" class="storm-btn" title="按住 Space 或按住按钮掀起风暴">
+          <kbd>Space</kbd><span>按住&nbsp;·&nbsp;掀起风暴</span><i id="stormCharge" class="charge"></i>
+        </button>
+      </div>
+      <div class="hints">
+        <span><kbd>拖动</kbd>环视</span><i></i>
+        <span><kbd>滚轮</kbd>缩放</span><i></i>
+        <span><kbd>Space</kbd>风暴</span><i></i>
+        <span><kbd>双击</kbd>复位</span>
+      </div>
+    </footer>
+
+    <div class="meta">
+      <span class="meta-live"><i></i><span id="fps">60</span>&nbsp;FPS</span>
+      <span class="meta-div"></span>
+      <span id="metaVox">INSTANCED VOXELS</span>
+      <span class="meta-div"></span>
+      <span>GLASS · OCEAN · SKY SHADERS</span>
+    </div>
+  </div>
+
+  <div id="loader">
+    <div class="ld-seal">沧</div>
+    <div class="ld-title">瓶中沧海</div>
+    <div class="ld-en">SEA IN A BOTTLE</div>
+    <div class="ld-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ld-note">正在封缄一小片海洋…</div>
+  </div>
+</div>
+<script>/*__JS__*/</script>
+</body>
+</html>
